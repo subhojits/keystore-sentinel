@@ -1,5 +1,6 @@
 package com.sentinel.keystore_sentinel.controller;
 
+import com.sentinel.keystore_sentinel.config.SapIntegrationProperties;
 import com.sentinel.keystore_sentinel.repository.CertificateRecordRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -9,9 +10,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class HomeController {
 
     private final CertificateRecordRepository certificateRecordRepository;
+    private final SapIntegrationProperties sapIntegrationProperties;
 
-    public HomeController(CertificateRecordRepository certificateRecordRepository) {
+    public HomeController(CertificateRecordRepository certificateRecordRepository,
+            SapIntegrationProperties sapIntegrationProperties) {
         this.certificateRecordRepository = certificateRecordRepository;
+        this.sapIntegrationProperties = sapIntegrationProperties;
     }
 
     @GetMapping("/")
@@ -35,6 +39,7 @@ public class HomeController {
         model.addAttribute("warningCount", warningCount);
         model.addAttribute("healthyCount", healthyCount);
         model.addAttribute("totalCount", certificates.size());
+        model.addAttribute("sapSyncEnabled", sapIntegrationProperties.isEnabled());
 
         return "index";
     }

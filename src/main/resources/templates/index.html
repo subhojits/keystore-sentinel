@@ -22,27 +22,43 @@
         </nav>
 
         <div class="side-card">
-            <div class="side-card-label">Demo mode</div>
-            <div class="side-card-value">Using sample certificate data</div>
-            <p>Next step will replace this with real SAP Integration Suite keystore API data.</p>
+            <div class="side-card-label" th:text="${sapSyncEnabled} ? 'SAP mode' : 'Demo mode'">Demo mode</div>
+            <div class="side-card-value" th:text="${sapSyncEnabled} ? 'Connected to SAP API' : 'Using sample certificate data'">
+                Using sample certificate data
+            </div>
+            <p th:text="${sapSyncEnabled}
+                ? 'Use the Refresh from SAP button to pull live keystore entries from Integration Suite.'
+                : 'Next step will replace this with real SAP Integration Suite keystore API data.'">
+                Next step will replace this with real SAP Integration Suite keystore API data.
+            </p>
         </div>
     </aside>
 
     <main class="main">
+
+        <div class="alert success" th:if="${message}" th:text="${message}"></div>
+        <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
         <section class="hero">
             <div>
                 <div class="eyebrow">Operations dashboard</div>
                 <h2>See expiring certificates before production sees the outage.</h2>
                 <p>
-                    This starter screen already looks like a real operations cockpit. In the next step,
-                    we will connect it to SAP Integration Suite keystore APIs and replace the demo data.
+                    This screen now supports a real sync path. If your SAP credentials are configured,
+                    click the refresh button to load live keystore data from SAP Integration Suite.
                 </p>
             </div>
 
             <div class="hero-panel">
                 <div class="hero-panel-label">Tenant status</div>
-                <div class="hero-panel-value">Healthy with action items</div>
-                <div class="hero-panel-foot">1 critical certificate needs attention this week.</div>
+                <div class="hero-panel-value" th:text="${sapSyncEnabled} ? 'SAP sync ready' : 'Healthy with action items'">
+                    Healthy with action items
+                </div>
+                <div class="hero-panel-foot" th:text="${sapSyncEnabled}
+                    ? 'OAuth client configured. Next action: fetch live keystore entries.'
+                    : '1 critical certificate needs attention this week.'">
+                    1 critical certificate needs attention this week.
+                </div>
             </div>
         </section>
 
@@ -78,7 +94,16 @@
                     <div class="eyebrow">Certificate register</div>
                     <h3>Current certificate watchlist</h3>
                 </div>
-                <span class="tag">Starter UI – easy to extend</span>
+
+                <div class="actions">
+                    <span class="tag" th:text="${sapSyncEnabled} ? 'SAP API connected' : 'Starter UI – easy to extend'">
+                        Starter UI – easy to extend
+                    </span>
+
+                    <form th:if="${sapSyncEnabled}" th:action="@{/sync}" method="post">
+                        <button type="submit" class="primary-btn">Refresh from SAP</button>
+                    </form>
+                </div>
             </div>
 
             <div class="table-wrap">
@@ -94,6 +119,9 @@
                     </tr>
                     </thead>
                     <tbody>
+                    <tr th:if="${#lists.isEmpty(certificates)}">
+                        <td colspan="6">No certificate records found yet.</td>
+                    </tr>
                     <tr th:each="certificate : ${certificates}">
                         <td th:text="${certificate.alias}">sap-outbound-prod-cert</td>
                         <td th:text="${certificate.type}">X509</td>
@@ -122,20 +150,20 @@
             <div class="steps-grid">
                 <div class="step-card">
                     <div class="step-no">1</div>
-                    <h4>Keep security off for now</h4>
-                    <p>Login is not required yet. First make the app useful. Add login only after the dashboard and SAP API connection are working well.</p>
+                    <h4>Live sync</h4>
+                    <p>You now have a real API path. The button on this page can fetch live keystore data from SAP and replace the demo snapshot.</p>
                 </div>
 
                 <div class="step-card">
                     <div class="step-no">2</div>
-                    <h4>Connect SAP API</h4>
-                    <p>Create a small service class that calls the Integration Suite keystore endpoint and maps the response into this table.</p>
+                    <h4>Scheduler</h4>
+                    <p>Next, schedule the sync daily so the dashboard always reflects the latest certificate validity status.</p>
                 </div>
 
                 <div class="step-card">
                     <div class="step-no">3</div>
-                    <h4>Add scheduler and alerts</h4>
-                    <p>Run a daily scan, save the latest snapshot, and later send alert emails only when a certificate first becomes risky.</p>
+                    <h4>Email alerts</h4>
+                    <p>Then send alerts only when a certificate first crosses into warning or critical status, instead of sending duplicates every time.</p>
                 </div>
             </div>
         </section>
